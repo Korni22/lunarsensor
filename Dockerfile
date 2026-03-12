@@ -1,23 +1,15 @@
-FROM python:3.11 as build
+FROM python:3-alpine
 
-ENV HOST=::
-ENV PORT=80
-ENV SENSOR_DEBUG=0
+WORKDIR /app
 
-WORKDIR /usr/src/app
+COPY homeassistant_addon/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
-RUN pip install --upgrade pip
-RUN make install
+COPY homeassistant_addon/lunarsensor.py .
 
-FROM python:3.11-slim as runtime
+ENV HOME_ASSISTANT_URL=http://homeassistant:8123
+ENV SENSOR_ENTITY_ID=""
 
-ENV PORT=80
-ENV HOST=::
+EXPOSE 8000
 
-WORKDIR /usr/src/app
-COPY --from=build /usr/src/app .
-COPY --from=build /usr/local/lib/python3.11 /usr/local/lib/python3.11
-COPY --from=build /usr/local/bin/uvicorn /usr/local/bin/uvicorn
-
-CMD [ "sh", "-c", "uvicorn --host $HOST --port $PORT --reload lunarsensor:app" ]
+CMD ["uvicorn", "--host", "0.0.0.0", "lunarsensor:app"]

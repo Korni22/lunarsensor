@@ -72,7 +72,7 @@ _LOGGER.info(f"Using lux sensor {SENSOR_ENTITY_ID}")
 async def read_lux():
     if not CLIENT:
         raise Exception("Client not defined")
-    supervisor_token = os.getenv("SUPERVISOR_TOKEN")
+    supervisor_token = os.getenv("HA_TOKEN") or os.getenv("SUPERVISOR_TOKEN")
     async with CLIENT.get(
             f"{HOME_ASSISTANT_URL}/api/states/{SENSOR_ENTITY_ID}",
             headers={"Authorization": f"Bearer {supervisor_token}"}
