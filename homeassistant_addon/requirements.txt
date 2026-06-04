@@ -1,4 +1,4 @@
-aiohttp>=3.9
+aiohttp>=3.14.0
 fastapi>=0.92
 sse-starlette>=1.2
 uvicorn>=0.20
